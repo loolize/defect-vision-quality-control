@@ -5,7 +5,7 @@ pragma foreign_keys = on;
 
 create table series (
     series_id integer primary key,
-    series_number text not null uniques
+    series_number text not null unique
 );
 
 create table template (
