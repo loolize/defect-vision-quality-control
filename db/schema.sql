@@ -36,8 +36,8 @@ create table template_cell (
 create table inspection_image (
     image_id integer primary key,
     blister_id integer not null,
-    file_path text not null,
-    captured_at text not null,
+    file_path text,
+    captured_at text,
     foreign key (blister_id) references blister(blister_id)
 );
 

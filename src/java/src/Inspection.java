@@ -97,6 +97,10 @@ public class Inspection{
 
     public InspectionStatus getFinalStatus(){return finalStatus;}
 
+    public String getCreatedAt(){return createdAt;}
+
+    public String getConfirmedAt(){return confirmedAt;}
+
     public void confirm(InspectionStatus finalStatus, String confirmedAt){
         this.finalStatus = finalStatus;
         this.confirmedAt = confirmedAt;

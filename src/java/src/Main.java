@@ -10,7 +10,7 @@ import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Scanner;
-
+import java.sql.SQLException;
 
 
 public class Main {
@@ -20,28 +20,26 @@ public class Main {
 
         try (Scanner scanner = new Scanner(System.in)){new Main().run(scanner);
 
-        } catch (IOException e){
-            System.out.println("Ошибка работы с файлами: " + e.getMessage());
+        } catch (IOException | SQLException e){
+            System.out.println("Ошибка: " + e.getMessage());
         }
 
     }
 
-    public void run(Scanner scanner) throws IOException{
+    public void run(Scanner scanner) throws IOException, SQLException{
 
-        JsonStorage storage = new JsonStorage();
+        List<TemplateCell> cells = Database.loadCells(2);
+        System.out.println("Ячеек загружено из БД: " + cells.size());
 
-        storage.loadTemplate("src/template.json");
+        Series series = new Series(1, "SER-001");
 
-        Series series = new Series(1, "TEST-001");
-
-        Blister blister = new Blister(1, series.getSeriesId(), storage.getTemplate().getTemplateId()
-        );
+        Blister blister = new Blister(1, series.getSeriesId(), 2);
 
         System.out.print("Путь к изображению (enter(шаблон)): ");
 
         String path = scanner.nextLine();
 
-        if (path.isEmpty()) {path = "src/images/blister.png";}
+        if (path.isEmpty()) {path = "../../src/images/blister.png";}
 
         InspectionImage image = new InspectionImage(1, blister.getBlisterId(), path);
 
@@ -49,7 +47,6 @@ public class Main {
 
         boolean suitable = getImageWithRetries(image, scanner);
 
-        List<TemplateCell> cells = storage.getCells();
 
         if (suitable){
             System.out.println("\nКачество изображения проверено");
@@ -86,15 +83,19 @@ public class Main {
 
         prepareImageForSaving(image, scanner);
 
-        storage.saveInspection(
-                "src/inspection_java.json", series,
-                blister, image,
-                operator, inspection
-        );
+        int inspectionId = Database.saveInspection(blister, image, operator, inspection);
+
+        System.out.println("Результат сохранен в SQLite. ID: " + inspectionId);
+
+        // storage.saveInspection(
+        //         "src/inspection_java.json", series,
+        //         blister, image,
+        //         operator, inspection
+        // );
 
         System.out.println("\nИтоговое заключение: " + finalStatus);
 
-        System.out.println("Результат сохранен в inspection_java.json");
+        // System.out.println("Результат сохранен в inspection_java.json");
     }
 
     private boolean getImageWithRetries(InspectionImage image, Scanner scanner) {
@@ -169,9 +170,9 @@ public class Main {
 
         Mat original = Imgcodecs.imread(path);
 
-        String savedPath ="src/images/inspection_image_java.png";
+        String savedPath ="src/images/inspection_" + java.util.UUID.randomUUID() + ".png";
 
-        if (!original.empty() && Imgcodecs.imwrite(savedPath, original)) {
+        if (!original.empty() && Imgcodecs.imwrite("../../" + savedPath, original)) {
             image.setFilePath(savedPath);
 
         } else {
