@@ -1,5 +1,6 @@
 import java.util.List;
 import java.util.Scanner;
+import java.util.ArrayList;
 
 public class AutomaticInspection extends BaseInspection implements InspectionMethod{
     private final InspectionImage image;
@@ -24,18 +25,38 @@ public class AutomaticInspection extends BaseInspection implements InspectionMet
         System.out.println("\nРезультаты проверки:");
 
         
-        for (CellResult result : results) {
+        List<Integer> emptyPositions = new ArrayList<>();
+        List<Integer> uncertainPositions = new ArrayList<>();
+
+        for (int i = 0; i < results.size(); i++) {
+            CellResult result = results.get(i);
             inspection.addResult(result);
 
-            System.out.println("Ячейка " + result.getCellId() + " - " + result.getAutomaticState());
+            int position = cells.get(i).getPositionNumber();
+
+            System.out.println("Ячейка " + position + " - " + result.getAutomaticState());
+
+            if (result.isEmpty()) {
+                emptyPositions.add(position);
+            }
+
+            
+            if (result.isUncertain()) {
+                uncertainPositions.add(position);
+            }
         }
+        // for (CellResult result : results) {
+        //     inspection.addResult(result);
+
+        //     System.out.println("Ячейка " + result.getCellId() + " - " + result.getAutomaticState());
+        // }
 
         InspectionStatus status = inspection.makePreliminaryDecision();
 
 
-        System.out.println("\nПустые ячейки: " + inspection.getEmptyCells());
+        System.out.println("\nПустые ячейки: " + emptyPositions);
 
-        System.out.println("Неопределенные ячейки: " + inspection.getUncertainCells());
+        System.out.println("Неопределенные ячейки: " + uncertainPositions);
 
         System.out.println("\nПредварительное заключение: " + status);
 
